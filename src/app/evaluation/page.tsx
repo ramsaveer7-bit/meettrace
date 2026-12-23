@@ -347,6 +347,7 @@ export default function EvaluationPage() {
 
       const res = await fetch(apiUrl("/api/evaluate"), {
         method: "POST",
+        credentials: "include",
         headers: buildAiRequestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           benchmarkIds: targetMeetings.map((m) => m.id),

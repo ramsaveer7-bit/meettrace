@@ -19,8 +19,10 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useMeetingsState } from "@/hooks/useMeetingsState";
 import { cn } from "@/lib/utils/cn";
+import { stripTranscriptExtension } from "@/lib/parsers/subtitles";
 import {
-  decodeAndValidateUtf8FileBytes,
+  decodeAndNormalizeTranscriptFileBytes,
+  MAX_TRANSCRIPT_CHARS,
   validateTranscriptLimits,
 } from "@/lib/validation/transcript";
 
@@ -70,7 +72,7 @@ export default function DashboardPage() {
 
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const decoded = decodeAndValidateUtf8FileBytes(bytes, file.name);
+      const decoded = decodeAndNormalizeTranscriptFileBytes(bytes, file.name);
       if (!decoded.ok) {
         setUploadError(decoded.error);
         return;
@@ -82,7 +84,7 @@ export default function DashboardPage() {
         return;
       }
 
-      const baseTitle = file.name.replace(/\.txt$/i, "");
+      const baseTitle = stripTranscriptExtension(file.name);
       window.sessionStorage.setItem(
         QUICK_UPLOAD_KEY,
         JSON.stringify({
@@ -263,12 +265,15 @@ export default function DashboardPage() {
               Click to select or drop transcript
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Supports UTF-8 <span className="font-mono-code">.txt</span> files (max 20,000 chars)
+              Supports UTF-8 <span className="font-mono-code">.txt</span>,{" "}
+              <span className="font-mono-code">.vtt</span>, and{" "}
+              <span className="font-mono-code">.srt</span> files (max{" "}
+              {MAX_TRANSCRIPT_CHARS.toLocaleString()} chars)
             </p>
             <input
               ref={fileInputRef}
               type="file"
-              accept=".txt,text/plain"
+              accept=".txt,.vtt,.srt,text/plain,text/vtt,application/x-subrip"
               onChange={onFileChange}
               className="sr-only"
               aria-label="Upload transcript file"

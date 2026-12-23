@@ -1,15 +1,20 @@
 import { z } from "zod";
+import { DEFAULT_APP_LIMITS, getAppLimits } from "@/lib/config/limits";
+import { normalizeUploadedTranscriptByExtension } from "@/lib/parsers/subtitles";
 
-export const MAX_TRANSCRIPT_CHARS = 20_000;
-export const MAX_TRANSCRIPT_NONEMPTY_LINES = 300;
-export const MAX_UPLOAD_BYTES = 256 * 1024; // 256 KB raw UTF-8 ceiling
-export const ALLOWED_TRANSCRIPT_EXTENSIONS = [".txt"] as const;
+export const MAX_TRANSCRIPT_CHARS = DEFAULT_APP_LIMITS.transcript.maxChars;
+export const MAX_TRANSCRIPT_NONEMPTY_LINES =
+  DEFAULT_APP_LIMITS.transcript.maxNonEmptyLines;
+export const MAX_UPLOAD_BYTES = DEFAULT_APP_LIMITS.transcript.maxUploadBytes;
+export const ALLOWED_TRANSCRIPT_EXTENSIONS =
+  DEFAULT_APP_LIMITS.transcript.allowedExtensions;
 
 export type TranscriptValidationErrorCode =
   | "EMPTY_CONTENT"
   | "UNSUPPORTED_FILE"
   | "INVALID_BINARY"
   | "INVALID_UTF8"
+  | "MALFORMED_SUBTITLE"
   | "EXCEEDS_CHAR_LIMIT"
   | "EXCEEDS_LINE_LIMIT"
   | "FILE_TOO_LARGE";
@@ -78,19 +83,21 @@ export function decodeAndValidateUtf8FileBytes(
   bytes: Uint8Array,
   fileName: string,
 ): { ok: true; text: string } | { ok: false; code: TranscriptValidationErrorCode; error: string } {
+  const { maxUploadBytes, allowedExtensions } = getAppLimits().transcript;
+
   if (!isAllowedTranscriptFileName(fileName)) {
     return {
       ok: false,
       code: "UNSUPPORTED_FILE",
-      error: `Unsupported file "${fileName}". Only UTF-8 .txt transcript files are supported.`,
+      error: `Unsupported file "${fileName}". Allowed formats: ${allowedExtensions.join(", ")} (UTF-8 encoded).`,
     };
   }
 
-  if (bytes.byteLength > MAX_UPLOAD_BYTES) {
+  if (bytes.byteLength > maxUploadBytes) {
     return {
       ok: false,
       code: "FILE_TOO_LARGE",
-      error: `File exceeds the maximum upload size (${Math.round(MAX_UPLOAD_BYTES / 1024)} KB).`,
+      error: `File exceeds the maximum upload size (${Math.round(maxUploadBytes / 1024)} KB).`,
     };
   }
 
@@ -106,7 +113,7 @@ export function decodeAndValidateUtf8FileBytes(
     return {
       ok: false,
       code: "INVALID_BINARY",
-      error: "Invalid binary content detected. Upload a plain UTF-8 .txt transcript file.",
+      error: "Invalid binary content detected. Upload a plain UTF-8 .txt, .vtt, or .srt transcript file.",
     };
   }
 
@@ -133,9 +140,39 @@ export function decodeAndValidateUtf8FileBytes(
   return { ok: true, text: decoded };
 }
 
+export function decodeAndNormalizeTranscriptFileBytes(
+  bytes: Uint8Array,
+  fileName: string,
+):
+  | { ok: true; text: string; format: "txt" | "vtt" | "srt"; cueCount: number }
+  | { ok: false; code: TranscriptValidationErrorCode; error: string } {
+  const decoded = decodeAndValidateUtf8FileBytes(bytes, fileName);
+  if (!decoded.ok) return decoded;
+
+  const normalizedSub = normalizeUploadedTranscriptByExtension(
+    decoded.text,
+    fileName,
+  );
+  if (!normalizedSub.ok) {
+    return {
+      ok: false,
+      code: normalizedSub.code,
+      error: normalizedSub.error,
+    };
+  }
+
+  return {
+    ok: true,
+    text: normalizedSub.normalizedTranscript,
+    format: normalizedSub.format,
+    cueCount: normalizedSub.cueCount,
+  };
+}
+
 export function validateTranscriptLimits(
   rawText: string,
 ): TranscriptLimitsValidationResult {
+  const { maxChars, maxNonEmptyLines } = getAppLimits().transcript;
   const normalized = normalizeLineEndings(rawText);
   const charCount = normalized.length;
 
@@ -157,27 +194,27 @@ export function validateTranscriptLimits(
     return {
       ok: false,
       code: "EMPTY_CONTENT",
-      error: "Transcript content is empty. Paste text or upload a .txt file.",
+      error: "Transcript content is empty. Paste text or upload a .txt, .vtt, or .srt file.",
       charCount,
       nonEmptyLineCount: 0,
     };
   }
 
-  if (charCount > MAX_TRANSCRIPT_CHARS) {
+  if (charCount > maxChars) {
     return {
       ok: false,
       code: "EXCEEDS_CHAR_LIMIT",
-      error: `Transcript exceeds the ${MAX_TRANSCRIPT_CHARS.toLocaleString()} character limit (${charCount.toLocaleString()} characters provided).`,
+      error: `Transcript exceeds the ${maxChars.toLocaleString()} character limit (${charCount.toLocaleString()} characters provided).`,
       charCount,
       nonEmptyLineCount,
     };
   }
 
-  if (nonEmptyLineCount > MAX_TRANSCRIPT_NONEMPTY_LINES) {
+  if (nonEmptyLineCount > maxNonEmptyLines) {
     return {
       ok: false,
       code: "EXCEEDS_LINE_LIMIT",
-      error: `Transcript exceeds the ${MAX_TRANSCRIPT_NONEMPTY_LINES} non-empty line limit (${nonEmptyLineCount} non-empty lines provided).`,
+      error: `Transcript exceeds the ${maxNonEmptyLines} non-empty line limit (${nonEmptyLineCount} non-empty lines provided).`,
       charCount,
       nonEmptyLineCount,
     };

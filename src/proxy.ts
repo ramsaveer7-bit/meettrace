@@ -39,6 +39,7 @@ export function proxy(request: NextRequest) {
     const preflightHeaders = new Headers();
     if (matchedOrigin) {
       preflightHeaders.set("Access-Control-Allow-Origin", matchedOrigin);
+      preflightHeaders.set("Access-Control-Allow-Credentials", "true");
       preflightHeaders.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
       preflightHeaders.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
       preflightHeaders.set("Access-Control-Max-Age", "86400");
@@ -50,6 +51,7 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next();
   if (matchedOrigin) {
     response.headers.set("Access-Control-Allow-Origin", matchedOrigin);
+    response.headers.set("Access-Control-Allow-Credentials", "true");
     response.headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
     response.headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
     response.headers.set("Vary", "Origin");

@@ -55,13 +55,47 @@ export default function SettingsPage() {
           ) : (
             <dl className="space-y-3 text-xs">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <dt className="text-[var(--text-secondary)]">Runtime</dt>
+                <dt className="text-[var(--text-secondary)]">Runtime Environment</dt>
                 <dd className="font-mono-code font-medium text-[var(--text-primary)]">
-                  {data.runtime}
+                  {data.checks.hostedDeployment ? "Hosted (Node.js)" : `Local (${data.runtime})`}
                 </dd>
               </div>
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <dt className="text-[var(--text-secondary)]">GEMINI_API_KEY</dt>
+                <dt className="text-[var(--text-secondary)]">AI Service Status</dt>
+                <dd>
+                  <Badge
+                    variant={
+                      data.checks.aiServiceAvailable ? "decision" : "warning"
+                    }
+                  >
+                    {data.checks.aiServiceAvailable
+                      ? "AI service available"
+                      : data.checks.statusSummary === "presenter_required"
+                        ? "Presenter access required"
+                        : "AI service temporarily unavailable"}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+                <dt className="text-[var(--text-secondary)]">
+                  Recording Transcription
+                </dt>
+                <dd>
+                  <Badge
+                    variant={
+                      data.checks.audioProcessingAvailable ? "decision" : "warning"
+                    }
+                  >
+                    {data.checks.audioProcessingAvailable
+                      ? "Audio processing ready"
+                      : "Recording processing unavailable"}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+                <dt className="text-[var(--text-secondary)]">
+                  Server Gemini Credential
+                </dt>
                 <dd>
                   <Badge
                     variant={
@@ -69,13 +103,15 @@ export default function SettingsPage() {
                     }
                   >
                     {data.checks.geminiApiKeyConfigured
-                      ? "Configured in .env.local"
-                      : "Pending (.env.local)"}
+                      ? "Configured on server"
+                      : data.checks.hostedDeployment
+                        ? "Unavailable on server"
+                        : "Not configured locally"}
                   </Badge>
                 </dd>
               </div>
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <dt className="text-[var(--text-secondary)]">GEMINI_MODEL</dt>
+                <dt className="text-[var(--text-secondary)]">Gemini Model</dt>
                 <dd>
                   <Badge
                     variant={
@@ -88,28 +124,44 @@ export default function SettingsPage() {
                   </Badge>
                 </dd>
               </div>
-              <div className="flex items-center justify-between pb-1">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                 <dt className="text-[var(--text-secondary)]">
-                  MEETTRACE_ACCESS_TOKEN
+                  Presenter Protection
                 </dt>
                 <dd>
                   <Badge
                     variant={
-                      data.checks.accessTokenConfigured
+                      data.checks.presenterSessionAuthenticated
                         ? "decision"
-                        : data.checks.accessProtectionActive
+                        : data.checks.accessTokenConfigured
                           ? "warning"
-                          : "neutral"
+                          : data.checks.accessProtectionActive
+                            ? "warning"
+                            : "neutral"
                     }
                   >
-                    {data.checks.accessTokenConfigured
-                      ? "Configured on Server"
-                      : data.checks.accessProtectionActive
-                        ? "Unset (Hosted Quota Locked)"
-                        : "Optional Locally"}
+                    {data.checks.presenterSessionAuthenticated
+                      ? "Presenter Session Active"
+                      : data.checks.accessTokenConfigured
+                        ? "Presenter Access Required"
+                        : data.checks.accessProtectionActive
+                          ? "Quota Protected (Server Token Unset)"
+                          : "Local Open Mode"}
                   </Badge>
                 </dd>
               </div>
+              {data.limits ? (
+                <div className="flex items-center justify-between pt-1">
+                  <dt className="text-[var(--text-secondary)]">
+                    Active Safeguard Limits
+                  </dt>
+                  <dd className="text-right font-mono-code text-[11px] text-[var(--text-secondary)]">
+                    {data.limits.maxTranscriptChars.toLocaleString()} chars ·{" "}
+                    {data.limits.maxTranscriptLines} lines ·{" "}
+                    {Math.round(data.limits.maxAudioFileBytes / (1024 * 1024))} MB audio
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           )}
           <div className="mt-4">

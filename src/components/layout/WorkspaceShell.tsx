@@ -129,29 +129,44 @@ function SidebarBody({
       <div className="border-t border-[var(--sidebar-border)] p-3">
         <div className="rounded-[var(--radius-md)] border border-[var(--sidebar-border)] bg-[#10201b] px-3 py-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[var(--sidebar-muted)]">Runtime</span>
+            <span className="text-[var(--sidebar-muted)]">AI Service</span>
             {loading ? (
               <span className="text-[var(--sidebar-muted)]">Checking…</span>
             ) : error || !data ? (
               <span className="font-medium text-[#f5b7b1]">Offline</span>
-            ) : (
+            ) : data.checks.aiServiceAvailable ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-[#a7dfc7]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
-                Healthy
+                Available
+              </span>
+            ) : data.checks.statusSummary === "presenter_required" ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#f2cc8f]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#f2cc8f]" />
+                Presenter access required
+              </span>
+            ) : (
+              <span className="font-medium text-[#f2cc8f]">
+                Unavailable
               </span>
             )}
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <span className="text-[var(--sidebar-muted)]">Gemini Key</span>
+            <span className="text-[var(--sidebar-muted)]">Audio Input</span>
             <span
               className={cn(
                 "font-mono-code text-[11px]",
-                data?.checks.geminiApiKeyConfigured
+                data?.checks.audioProcessingAvailable
                   ? "text-[#a7dfc7]"
                   : "text-[#f2cc8f]",
               )}
             >
-              {data?.checks.geminiApiKeyConfigured ? "Configured" : "Not Set (.env.local)"}
+              {loading
+                ? "Checking…"
+                : data?.checks.audioProcessingAvailable
+                  ? "Ready"
+                  : data?.checks.statusSummary === "presenter_required"
+                    ? "Locked"
+                    : "Unavailable"}
             </span>
           </div>
         </div>

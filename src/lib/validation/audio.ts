@@ -1,4 +1,6 @@
-export const MAX_AUDIO_FILE_BYTES = 3 * 1024 * 1024; // 3 MB hackathon limit
+import { DEFAULT_APP_LIMITS, getAppLimits } from "@/lib/config/limits";
+
+export const MAX_AUDIO_FILE_BYTES = DEFAULT_APP_LIMITS.audio.maxFileBytes;
 
 export type SupportedAudioFormat = "wav" | "mp3" | "m4a";
 
@@ -119,11 +121,13 @@ export function validateAudioFileMetadata(params: {
     };
   }
 
-  if (params.byteLength > MAX_AUDIO_FILE_BYTES) {
+  const maxBytes = getAppLimits().audio.maxFileBytes;
+  if (params.byteLength > maxBytes) {
+    const maxMb = (maxBytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "");
     return {
       ok: false,
       code: "FILE_TOO_LARGE",
-      error: `Audio file exceeds the 3 MB limit (${(params.byteLength / (1024 * 1024)).toFixed(2)} MB uploaded).`,
+      error: `Audio file exceeds the ${maxMb} MB limit (${(params.byteLength / (1024 * 1024)).toFixed(2)} MB uploaded).`,
       httpStatus: 413,
     };
   }

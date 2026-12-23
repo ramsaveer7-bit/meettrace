@@ -81,27 +81,30 @@ export function AppHeader() {
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-medium",
-                data.checks.geminiApiKeyConfigured
+                data.checks.aiServiceAvailable
                   ? "border-[var(--status-decision-border)] bg-[var(--status-decision-bg)] text-[var(--status-decision)]"
                   : "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning)]",
               )}
               title={
-                data.checks.geminiApiKeyConfigured
-                  ? "Server runtime healthy and Gemini API key detected"
-                  : "Server runtime healthy; GEMINI_API_KEY not yet set in .env.local"
+                data.checks.statusMessage ??
+                (data.checks.aiServiceAvailable
+                  ? "AI service available"
+                  : "AI service temporarily unavailable")
               }
             >
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  data.checks.geminiApiKeyConfigured
+                  data.checks.aiServiceAvailable
                     ? "bg-[var(--status-decision)]"
                     : "bg-[var(--status-warning)]",
                 )}
               />
-              {data.checks.geminiApiKeyConfigured
-                ? "API Ready"
-                : "API Key Pending"}
+              {data.checks.aiServiceAvailable
+                ? "AI Service Available"
+                : data.checks.statusSummary === "presenter_required"
+                  ? "Presenter Access Required"
+                  : "AI Service Unavailable"}
             </span>
           )}
         </div>

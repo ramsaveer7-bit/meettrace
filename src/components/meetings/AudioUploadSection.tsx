@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useHealthStatus } from "@/hooks/useHealthStatus";
 import { buildAiRequestHeaders } from "@/lib/security/clientAccessToken";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -55,6 +56,18 @@ export function AudioUploadSection({
   onTranscriptGenerated,
   onAuthErrorCode,
 }: AudioUploadSectionProps) {
+  const { data: healthData } = useHealthStatus();
+  const maxAudioBytes =
+    healthData?.limits?.maxAudioFileBytes ?? MAX_AUDIO_FILE_BYTES;
+  const maxAudioMbLabel = (maxAudioBytes / (1024 * 1024))
+    .toFixed(1)
+    .replace(/\.0$/, "");
+  const audioUnavailableNotice =
+    healthData && !healthData.checks.audioProcessingAvailable
+      ? healthData.checks.statusSummary === "presenter_required"
+        ? "Presenter access required before transcribing audio recordings."
+        : "Recording processing unavailable on this deployment."
+      : null;
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -187,6 +200,7 @@ export function AudioUploadSection({
 
       const res = await fetch(apiUrl("/api/transcribe"), {
         method: "POST",
+        credentials: "include",
         headers: buildAiRequestHeaders(),
         body: formData,
         signal: controller.signal,
@@ -245,12 +259,22 @@ export function AudioUploadSection({
               Optional Audio Recording Transcription
             </h3>
             <p className="text-[11px] text-[var(--text-muted)]">
-              MP3, WAV, or M4A up to {Math.round(MAX_AUDIO_FILE_BYTES / (1024 * 1024))} MB · Converted into editable transcript text
+              MP3, WAV, or M4A up to {maxAudioMbLabel} MB · Converted into editable transcript text
             </p>
           </div>
         </div>
         <Badge variant="neutral">MP3 · WAV · M4A</Badge>
       </div>
+
+      {audioUnavailableNotice ? (
+        <div
+          role="status"
+          className="mb-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-secondary)]"
+        >
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[var(--status-warning)]" aria-hidden="true" />
+          <span>{audioUnavailableNotice}</span>
+        </div>
+      ) : null}
 
       {!selectedFile ? (
         <div

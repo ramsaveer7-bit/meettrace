@@ -37,13 +37,14 @@ import {
   SAMPLE_MEETING_TRANSCRIPT,
 } from "@/data/sampleMeeting";
 import { processTranscriptInput } from "@/lib/parsers/transcript";
+import { stripTranscriptExtension } from "@/lib/parsers/subtitles";
 import { buildAiRequestHeaders } from "@/lib/security/clientAccessToken";
 import { saveAnalyzedReport } from "@/lib/storage/sessionState";
 import { cn } from "@/lib/utils/cn";
 import type { AnalyzeSuccessResponse } from "@/lib/validation/analysis";
 import { MeetingReportSchema } from "@/lib/validation/meeting";
 import {
-  decodeAndValidateUtf8FileBytes,
+  decodeAndNormalizeTranscriptFileBytes,
   MAX_TRANSCRIPT_CHARS,
   MAX_TRANSCRIPT_NONEMPTY_LINES,
   normalizeLineEndings,
@@ -242,7 +243,7 @@ export default function NewMeetingPage() {
 
     try {
       const buffer = new Uint8Array(await file.arrayBuffer());
-      const decoded = decodeAndValidateUtf8FileBytes(buffer, file.name);
+      const decoded = decodeAndNormalizeTranscriptFileBytes(buffer, file.name);
       if (!decoded.ok) {
         setFileError(decoded.error);
         setIngestState({
@@ -277,6 +278,7 @@ export default function NewMeetingPage() {
 
       const res = await fetch(apiUrl("/api/ingest"), {
         method: "POST",
+        credentials: "include",
         body: formData,
       });
 
@@ -299,7 +301,7 @@ export default function NewMeetingPage() {
       setTranscript(decoded.text);
       setLoadedFileName(file.name);
       if (!title.trim()) {
-        setTitle(data.title ?? file.name.replace(/\.txt$/i, ""));
+        setTitle(data.title ?? stripTranscriptExtension(file.name));
       }
       setIngestState({
         status: "verified",
@@ -403,6 +405,7 @@ export default function NewMeetingPage() {
 
       const response = await fetch(apiUrl("/api/analyze"), {
         method: "POST",
+        credentials: "include",
         headers: buildAiRequestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload),
       });
@@ -507,7 +510,7 @@ export default function NewMeetingPage() {
     <div className="space-y-6">
       <PageHeader
         title="New Meeting"
-        description="Paste a transcript or upload a UTF-8 .txt file, verify speaker segmentation, and run structured Google Gemini extraction."
+        description="Paste a transcript or upload a UTF-8 .txt, .vtt, or .srt file, verify speaker segmentation, and run structured Google Gemini extraction."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -663,10 +666,12 @@ export default function NewMeetingPage() {
                     <p className="text-xs font-semibold text-[var(--text-primary)]">
                       {loadedFileName
                         ? `Loaded file: ${loadedFileName}`
-                        : "Drag and drop a UTF-8 .txt transcript here"}
+                        : "Drag and drop a UTF-8 .txt, .vtt, or .srt transcript here"}
                     </p>
                     <p className="text-[11px] text-[var(--text-muted)]">
-                      UTF-8 plain text (<span className="font-mono-code">.txt</span>) · Max{" "}
+                      UTF-8 <span className="font-mono-code">.txt</span>,{" "}
+                      <span className="font-mono-code">.vtt</span>, or{" "}
+                      <span className="font-mono-code">.srt</span> · Max{" "}
                       {MAX_TRANSCRIPT_CHARS.toLocaleString()} chars · Max{" "}
                       {MAX_TRANSCRIPT_NONEMPTY_LINES} non-empty lines
                     </p>
@@ -686,16 +691,16 @@ export default function NewMeetingPage() {
                         <span>Replace File</span>
                       </>
                     ) : (
-                      <span>Choose .txt File</span>
+                      <span>Choose Transcript File</span>
                     )}
                   </Button>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".txt,text/plain"
+                    accept=".txt,.vtt,.srt,text/plain,text/vtt,application/x-subrip"
                     onChange={handleFileSelect}
                     className="sr-only"
-                    aria-label="Upload UTF-8 .txt transcript file"
+                    aria-label="Upload UTF-8 .txt, .vtt, or .srt transcript file"
                   />
                 </div>
               </div>

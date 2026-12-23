@@ -1,39 +1,18 @@
-const SESSION_ACCESS_TOKEN_KEY = "meettrace_runtime_access_key_v1";
+import { apiUrl } from "@/lib/config/apiBase";
+
 export const ACCESS_TOKEN_CHANGED_EVENT = "meettrace:access-token-changed";
 export const ACCESS_TOKEN_HEADER = "x-meettrace-access-key";
 
 /**
- * Reads a user-entered runtime access token from browser sessionStorage.
+ * Security helper for client AI requests.
  *
- * Security rule: MEETTRACE_ACCESS_TOKEN lives strictly on the server.
- * Frontend code never reads or embeds any server secret environment variable.
+ * Interactive browser users authenticate via POST /api/auth/session, which sets
+ * an HttpOnly HMAC-signed cookie verified on the server (unreadable by browser JS).
+ * Programmatic callers or unit tests may optionally supply an explicit header override.
  */
-export function getRuntimeAccessToken(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.sessionStorage.getItem(SESSION_ACCESS_TOKEN_KEY)?.trim() ?? "";
-  } catch {
-    return "";
-  }
-}
-
-export function setRuntimeAccessToken(token: string): void {
+export function notifyAccessStatusChanged(): void {
   if (typeof window === "undefined") return;
-  const trimmed = token.trim();
-  try {
-    if (trimmed.length > 0) {
-      window.sessionStorage.setItem(SESSION_ACCESS_TOKEN_KEY, trimmed);
-    } else {
-      window.sessionStorage.removeItem(SESSION_ACCESS_TOKEN_KEY);
-    }
-    window.dispatchEvent(new Event(ACCESS_TOKEN_CHANGED_EVENT));
-  } catch {
-    // Ignore storage quota / privacy mode failures safely
-  }
-}
-
-export function clearRuntimeAccessToken(): void {
-  setRuntimeAccessToken("");
+  window.dispatchEvent(new Event(ACCESS_TOKEN_CHANGED_EVENT));
 }
 
 export function buildAiRequestHeaders(
@@ -41,9 +20,52 @@ export function buildAiRequestHeaders(
   explicitToken?: string,
 ): Record<string, string> {
   const headers: Record<string, string> = { ...baseHeaders };
-  const token = (explicitToken ?? getRuntimeAccessToken()).trim();
+  const token = (explicitToken ?? "").trim();
   if (token.length > 0) {
     headers[ACCESS_TOKEN_HEADER] = token;
   }
   return headers;
+}
+
+export async function authenticatePresenterSession(
+  accessCode: string,
+): Promise<{ ok: true } | { ok: false; code?: string; error: string }> {
+  try {
+    const res = await fetch(apiUrl("/api/auth/session"), {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accessCode }),
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      code?: string;
+      error?: string;
+    };
+    if (!res.ok || !json.ok) {
+      return {
+        ok: false,
+        code: json.code,
+        error: json.error ?? `Authentication failed (HTTP ${res.status}).`,
+      };
+    }
+    notifyAccessStatusChanged();
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error: "Unable to contact server authentication endpoint.",
+    };
+  }
+}
+
+export async function logoutPresenterSession(): Promise<void> {
+  try {
+    await fetch(apiUrl("/api/auth/session"), {
+      method: "DELETE",
+      credentials: "include",
+    });
+  } finally {
+    notifyAccessStatusChanged();
+  }
 }

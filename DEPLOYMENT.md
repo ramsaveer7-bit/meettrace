@@ -49,9 +49,10 @@ MeetTrace AI does **not** use a separate Express/Fastify/Python backend director
 ### Where Must `MEETTRACE_ACCESS_TOKEN` Be Configured?
 - **Configure `MEETTRACE_ACCESS_TOKEN` on the backend/server environment ONLY** (inside **Vercel** server Environment Variables, or on the **Render** backend Web Service if using a split deployment).
 - **NEVER** create `NEXT_PUBLIC_MEETTRACE_ACCESS_TOKEN` and **never** embed or hardcode the token in frontend code or `.gitignore`-tracked files.
-- **Same token works for both `/api/transcribe` and `/api/analyze` (plus `/api/evaluate`)**:
-  - When `MEETTRACE_ACCESS_TOKEN` is configured on the server, MeetTrace displays a **Hosted AI Access Token** field on `/analyze`, `/evaluation`, and `/settings`.
-  - Paste the token once in your browser session to store it strictly in browser `sessionStorage` and attach it via the `x-meettrace-access-key` header on live AI requests.
+- **How Presenter Authentication Works (Works for Audio Transcription & Meeting Analysis):**
+  - When `MEETTRACE_ACCESS_TOKEN` is set on the server, MeetTrace displays a **Presenter access required** prompt on `/analyze`, `/evaluation`, and `/settings`.
+  - Submitting the presenter access code calls `POST /api/auth/session`, which validates the secret server-side using constant-time comparison (`timingSafeEqual`) and issues an **`HttpOnly` HMAC-SHA256 signed cookie (`meettrace_presenter_session`)** valid for 8 hours.
+  - Because the cookie is `HttpOnly`, browser JavaScript cannot read or leak the secret, and every same-origin `/api/transcribe`, `/api/analyze`, and `/api/evaluate` call succeeds automatically—allowing presenters/judges to use the hosted app without configuring any server files.
 
 ### Step-by-Step Setup on Vercel (Single-Host Deployment)
 1. Open **Vercel Dashboard → Your Project → Settings → Environment Variables**.
@@ -59,8 +60,9 @@ MeetTrace AI does **not** use a separate Express/Fastify/Python backend director
    - `GEMINI_API_KEY` = `<your Gemini API key>`
    - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
    - `MEETTRACE_ACCESS_TOKEN` = `<strong random passphrase you create>` (e.g. `openssl rand -hex 24`)
-3. Trigger **Deployments → Redeploy** so the serverless API routes receive the updated environment variables.
-4. Open your live site (`/analyze`), enter that same passphrase in **Hosted AI Access Token → Unlock AI Session**, then upload audio or click **Analyze Meeting**.
+   - *(Optional)* `AI_RATE_LIMIT_MAX=25`, `AI_DAILY_QUOTA_MAX=250`
+3. Trigger **Deployments → Redeploy** so serverless API routes receive the updated environment variables.
+4. Open your live site (`/analyze`), enter that same passphrase in **Presenter access required → Unlock Presenter Access**, then upload `.txt`/`.vtt`/`.srt` or audio or click **Analyze Meeting**.
 
 ### Step-by-Step Setup on Render + Vercel (Split Deployment)
 1. Set `GEMINI_API_KEY`, `GEMINI_MODEL`, `MEETTRACE_ACCESS_TOKEN`, and `ALLOWED_ORIGIN=https://<your-app>.vercel.app` on the **Render Web Service** (backend only).

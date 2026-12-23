@@ -3,6 +3,7 @@ import { analyzeTranscriptWithProvider } from "@/lib/ai/analyzeService";
 import { GeminiExtractionProvider } from "@/lib/ai/geminiProvider";
 import { EXTRACTION_PROMPT_VERSION } from "@/lib/ai/prompts";
 import { AiProviderError } from "@/lib/ai/provider";
+import { getAppLimits } from "@/lib/config/limits";
 import { processTranscriptInput } from "@/lib/parsers/transcript";
 import { checkEndpointGuard } from "@/lib/security/apiGuard";
 import { AnalyzeRequestSchema } from "@/lib/validation/analysis";
@@ -11,18 +12,17 @@ import { MeetingReportSchema } from "@/lib/validation/meeting";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MAX_ANALYZE_BODY_BYTES = 128 * 1024; // 128 KB bound around 20k-char transcript payload
-
 export async function POST(request: Request): Promise<NextResponse> {
   const blocked = checkEndpointGuard(request, { scope: "ai" });
   if (blocked) return blocked;
+  const maxAnalyzeBodyBytes = getAppLimits().transcript.maxAnalyzeBodyBytes;
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > MAX_ANALYZE_BODY_BYTES) {
+  if (contentLength > maxAnalyzeBodyBytes) {
     return NextResponse.json(
       {
         ok: false,
         code: "PAYLOAD_TOO_LARGE",
-        error: "Analyze request payload exceeds the 128 KB server limit.",
+        error: `Analyze request payload exceeds the ${Math.round(maxAnalyzeBodyBytes / 1024)} KB server limit.`,
       },
       { status: 413 },
     );
@@ -31,12 +31,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   let body: unknown;
   try {
     const rawBody = await request.text();
-    if (Buffer.byteLength(rawBody, "utf8") > MAX_ANALYZE_BODY_BYTES) {
+    if (Buffer.byteLength(rawBody, "utf8") > maxAnalyzeBodyBytes) {
       return NextResponse.json(
         {
           ok: false,
           code: "PAYLOAD_TOO_LARGE",
-          error: "Analyze request payload exceeds the 128 KB server limit.",
+          error: `Analyze request payload exceeds the ${Math.round(maxAnalyzeBodyBytes / 1024)} KB server limit.`,
         },
         { status: 413 },
       );

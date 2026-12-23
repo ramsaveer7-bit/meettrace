@@ -99,7 +99,7 @@ function classifyGeminiError(err: unknown): AiProviderError {
     if (err.status === 404) {
       return new AiProviderError(
         "PROVIDER_ERROR",
-        "Configured GEMINI_MODEL was not found or is deprecated (HTTP 404). Update GEMINI_MODEL in .env.local (recommended: gemini-3.5-flash-lite).",
+        "Configured GEMINI_MODEL was not found or is unavailable (HTTP 404). Set GEMINI_MODEL to a supported model such as gemini-3.5-flash-lite.",
         502,
       );
     }
@@ -150,7 +150,7 @@ export class GeminiExtractionProvider implements MeetingExtractionProvider {
     if (!configStatus.geminiApiKeyConfigured || !apiKey) {
       throw new AiProviderError(
         "MISSING_API_KEY",
-        "GEMINI_API_KEY is not configured on the server. Add it to .env.local and restart the server.",
+        "AI service is temporarily unavailable because GEMINI_API_KEY is not configured on the server.",
         503,
       );
     }

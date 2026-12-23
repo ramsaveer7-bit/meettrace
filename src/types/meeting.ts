@@ -33,6 +33,11 @@ export type AiInterpretationOrSuggestion = z.infer<
 export type SummarySection = z.infer<typeof SummarySectionSchema>;
 export type MeetingReport = z.infer<typeof MeetingReportSchema>;
 
+export type AiServiceStatusSummary =
+  | "ai_available"
+  | "presenter_required"
+  | "ai_unavailable";
+
 export interface HealthResponse {
   status: "ok";
   app: string;
@@ -47,5 +52,19 @@ export interface HealthResponse {
     accessTokenConfigured?: boolean;
     hostedDeployment?: boolean;
     publicAiDemoAllowed?: boolean;
+    presenterSessionAuthenticated?: boolean;
+    aiServiceAvailable?: boolean;
+    audioProcessingAvailable?: boolean;
+    statusSummary?: AiServiceStatusSummary;
+    statusMessage?: string;
+  };
+  limits?: {
+    maxTranscriptChars: number;
+    maxTranscriptLines: number;
+    maxUploadBytes: number;
+    maxAudioFileBytes: number;
+    supportedTranscriptFormats: readonly string[];
+    supportedAudioFormats: readonly string[];
+    videoUploadSupported: boolean;
   };
 }

@@ -5,9 +5,9 @@ import {
   type AudioTranscriptionProvider,
 } from "@/lib/ai/geminiAudio";
 import { AiProviderError } from "@/lib/ai/provider";
+import { getAppLimits } from "@/lib/config/limits";
 import { checkEndpointGuard } from "@/lib/security/apiGuard";
 import {
-  MAX_AUDIO_FILE_BYTES,
   validateAudioBuffer,
   validateAudioFileMetadata,
 } from "@/lib/validation/audio";
@@ -72,6 +72,7 @@ export async function handleTranscribeRequest(
     );
   }
 
+  const maxAudioBytes = getAppLimits().audio.maxFileBytes;
   // Fast metadata check before buffering full bytes
   const preCheck = validateAudioFileMetadata({
     fileName: fileEntry.name || "recording",
@@ -85,7 +86,7 @@ export async function handleTranscribeRequest(
         ok: false,
         code: preCheck.code,
         error: preCheck.error,
-        maxBytes: MAX_AUDIO_FILE_BYTES,
+        maxBytes: maxAudioBytes,
       },
       { status: preCheck.httpStatus },
     );
@@ -106,7 +107,7 @@ export async function handleTranscribeRequest(
         ok: false,
         code: signatureCheck.code,
         error: signatureCheck.error,
-        maxBytes: MAX_AUDIO_FILE_BYTES,
+        maxBytes: maxAudioBytes,
       },
       { status: signatureCheck.httpStatus },
     );

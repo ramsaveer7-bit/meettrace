@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { stripTranscriptExtension } from "@/lib/parsers/subtitles";
 import { processTranscriptInput } from "@/lib/parsers/transcript";
 import { checkEndpointGuard } from "@/lib/security/apiGuard";
 import {
-  decodeAndValidateUtf8FileBytes,
+  decodeAndNormalizeTranscriptFileBytes,
   IngestTranscriptRequestSchema,
   type TranscriptValidationErrorCode,
 } from "@/lib/validation/transcript";
@@ -27,7 +28,7 @@ function getDefaultTitle(rawTitle: string | null | undefined, fileName: string |
   const trimmed = rawTitle?.trim() ?? "";
   if (trimmed.length > 0) return trimmed.slice(0, 200);
   if (fileName) {
-    const stripped = fileName.replace(/\.txt$/i, "").trim();
+    const stripped = stripTranscriptExtension(fileName);
     if (stripped.length > 0) return stripped.slice(0, 200);
   }
   return "Untitled Meeting";
@@ -75,7 +76,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     fileName = fileEntry.name;
     const buffer = new Uint8Array(await fileEntry.arrayBuffer());
-    const decoded = decodeAndValidateUtf8FileBytes(buffer, fileEntry.name);
+    const decoded = decodeAndNormalizeTranscriptFileBytes(buffer, fileEntry.name);
 
     if (!decoded.ok) {
       return NextResponse.json(
