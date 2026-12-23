@@ -1,0 +1,481 @@
+{
+  "id": "demo-backup-product-launch-planning",
+  "title": "Product Launch Planning (Previously Analyzed Example)",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-22T19:43:02.305Z",
+  "sourceType": "transcript",
+  "segments": [
+    {
+      "id": "L001",
+      "speaker": "Maya",
+      "timestamp": "00:00:02",
+      "text": "Maybe we should switch to Stripe.",
+      "originalLine": 1
+    },
+    {
+      "id": "L002",
+      "speaker": "Ravi",
+      "timestamp": "00:00:08",
+      "text": "Let's keep the current provider for now. Agreed?",
+      "originalLine": 3
+    },
+    {
+      "id": "L003",
+      "speaker": "Maya",
+      "timestamp": "00:00:12",
+      "text": "Agreed. We will keep the current provider.",
+      "originalLine": 6
+    },
+    {
+      "id": "L004",
+      "speaker": "Ravi",
+      "timestamp": "00:00:18",
+      "text": "I'll send the revised budget by 15 January 2027.",
+      "originalLine": 9
+    },
+    {
+      "id": "L005",
+      "speaker": "Maya",
+      "timestamp": "00:00:25",
+      "text": "We need to test the checkout flow.",
+      "originalLine": 12
+    },
+    {
+      "id": "L006",
+      "speaker": "Dev",
+      "timestamp": "00:00:31",
+      "text": "I'll update the help page.",
+      "originalLine": 14
+    },
+    {
+      "id": "L007",
+      "speaker": "Maya",
+      "timestamp": "00:00:38",
+      "text": "Do we need legal approval? That is still open.",
+      "originalLine": 16
+    }
+  ],
+  "summarySections": [
+    {
+      "heading": "Extracted Outcomes & Open Items",
+      "bullets": [
+        {
+          "text": "Decision: Keep the current provider for now.",
+          "segmentIds": [
+            "L002",
+            "L003"
+          ]
+        },
+        {
+          "text": "Action: Send the revised budget. (Owner: Ravi) — Due: 15 January 2027",
+          "segmentIds": [
+            "L004"
+          ]
+        },
+        {
+          "text": "Action: Update the help page. (Owner: Dev) (Needs deadline)",
+          "segmentIds": [
+            "L006"
+          ]
+        },
+        {
+          "text": "Open Question: Do we need legal approval?",
+          "segmentIds": [
+            "L007"
+          ]
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "kind": "explicit_decision",
+      "statement": "Keep the current provider for now.",
+      "madeBy": null,
+      "evidence": [
+        {
+          "segmentId": "L002",
+          "quote": "Let's keep the current provider for now. Agreed?"
+        },
+        {
+          "segmentId": "L003",
+          "quote": "Agreed. We will keep the current provider."
+        }
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "decision",
+        "text": "Keep the current provider for now.",
+        "owner": null,
+        "deadline": null,
+        "evidenceSegmentIds": [
+          "L002",
+          "L003"
+        ]
+      }
+    }
+  ],
+  "actionItems": [
+    {
+      "id": "A1",
+      "task": "Send the revised budget.",
+      "owner": "Ravi",
+      "deadline": "15 January 2027",
+      "missingOwner": false,
+      "missingDeadline": false,
+      "priority": null,
+      "evidence": [
+        {
+          "segmentId": "L004",
+          "quote": "I'll send the revised budget by 15 January 2027."
+        }
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "action",
+        "text": "Send the revised budget.",
+        "owner": "Ravi",
+        "deadline": "15 January 2027",
+        "evidenceSegmentIds": [
+          "L004"
+        ]
+      }
+    },
+    {
+      "id": "A2",
+      "task": "Update the help page.",
+      "owner": "Dev",
+      "deadline": null,
+      "missingOwner": false,
+      "missingDeadline": true,
+      "priority": null,
+      "evidence": [
+        {
+          "segmentId": "L006",
+          "quote": "I'll update the help page."
+        }
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "action",
+        "text": "Update the help page.",
+        "owner": "Dev",
+        "deadline": null,
+        "evidenceSegmentIds": [
+          "L006"
+        ]
+      }
+    }
+  ],
+  "unresolvedDiscussions": [
+    {
+      "id": "U1",
+      "topic": "Do we need legal approval?",
+      "reason": "Flagged as unresolved in transcript.",
+      "participants": [
+        "Maya"
+      ],
+      "evidence": [
+        {
+          "segmentId": "L007",
+          "quote": "Do we need legal approval? That is still open."
+        }
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "open_question",
+        "text": "Do we need legal approval?",
+        "owner": null,
+        "deadline": null,
+        "evidenceSegmentIds": [
+          "L007"
+        ]
+      }
+    }
+  ],
+  "interpretationsAndSuggestions": [
+    {
+      "id": "I1",
+      "kind": "ai_suggestion",
+      "title": "Maya suggested switching to Stripe.",
+      "rationale": "Tentative suggestion raised in conversation; requires explicit decision or confirmation.",
+      "relatedSegmentIds": [
+        "L001"
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "suggestion",
+        "text": "Maya suggested switching to Stripe.",
+        "owner": null,
+        "deadline": null,
+        "evidenceSegmentIds": [
+          "L001"
+        ]
+      }
+    },
+    {
+      "id": "I2",
+      "kind": "ai_suggestion",
+      "title": "Test the checkout flow.",
+      "rationale": "Tentative suggestion raised in conversation; requires explicit decision or confirmation.",
+      "relatedSegmentIds": [
+        "L005"
+      ],
+      "reviewStatus": "pending",
+      "provenance": "ai",
+      "wasEdited": false,
+      "reviewerNotes": null,
+      "reviewerSuppliedFields": [],
+      "originalAiExtraction": {
+        "category": "suggestion",
+        "text": "Test the checkout flow.",
+        "owner": null,
+        "deadline": null,
+        "evidenceSegmentIds": [
+          "L005"
+        ]
+      }
+    }
+  ],
+  "originalAiSnapshot": {
+    "capturedAt": "2026-12-22T19:43:02.305Z",
+    "summarySections": [
+      {
+        "heading": "Extracted Outcomes & Open Items",
+        "bullets": [
+          {
+            "text": "Decision: Keep the current provider for now.",
+            "segmentIds": [
+              "L002",
+              "L003"
+            ]
+          },
+          {
+            "text": "Action: Send the revised budget. (Owner: Ravi) — Due: 15 January 2027",
+            "segmentIds": [
+              "L004"
+            ]
+          },
+          {
+            "text": "Action: Update the help page. (Owner: Dev) (Needs deadline)",
+            "segmentIds": [
+              "L006"
+            ]
+          },
+          {
+            "text": "Open Question: Do we need legal approval?",
+            "segmentIds": [
+              "L007"
+            ]
+          }
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "kind": "explicit_decision",
+        "statement": "Keep the current provider for now.",
+        "madeBy": null,
+        "evidence": [
+          {
+            "segmentId": "L002",
+            "quote": "Let's keep the current provider for now. Agreed?"
+          },
+          {
+            "segmentId": "L003",
+            "quote": "Agreed. We will keep the current provider."
+          }
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "decision",
+          "text": "Keep the current provider for now.",
+          "owner": null,
+          "deadline": null,
+          "evidenceSegmentIds": [
+            "L002",
+            "L003"
+          ]
+        }
+      }
+    ],
+    "actionItems": [
+      {
+        "id": "A1",
+        "task": "Send the revised budget.",
+        "owner": "Ravi",
+        "deadline": "15 January 2027",
+        "missingOwner": false,
+        "missingDeadline": false,
+        "priority": null,
+        "evidence": [
+          {
+            "segmentId": "L004",
+            "quote": "I'll send the revised budget by 15 January 2027."
+          }
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "action",
+          "text": "Send the revised budget.",
+          "owner": "Ravi",
+          "deadline": "15 January 2027",
+          "evidenceSegmentIds": [
+            "L004"
+          ]
+        }
+      },
+      {
+        "id": "A2",
+        "task": "Update the help page.",
+        "owner": "Dev",
+        "deadline": null,
+        "missingOwner": false,
+        "missingDeadline": true,
+        "priority": null,
+        "evidence": [
+          {
+            "segmentId": "L006",
+            "quote": "I'll update the help page."
+          }
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "action",
+          "text": "Update the help page.",
+          "owner": "Dev",
+          "deadline": null,
+          "evidenceSegmentIds": [
+            "L006"
+          ]
+        }
+      }
+    ],
+    "unresolvedDiscussions": [
+      {
+        "id": "U1",
+        "topic": "Do we need legal approval?",
+        "reason": "Flagged as unresolved in transcript.",
+        "participants": [
+          "Maya"
+        ],
+        "evidence": [
+          {
+            "segmentId": "L007",
+            "quote": "Do we need legal approval? That is still open."
+          }
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "open_question",
+          "text": "Do we need legal approval?",
+          "owner": null,
+          "deadline": null,
+          "evidenceSegmentIds": [
+            "L007"
+          ]
+        }
+      }
+    ],
+    "interpretationsAndSuggestions": [
+      {
+        "id": "I1",
+        "kind": "ai_suggestion",
+        "title": "Maya suggested switching to Stripe.",
+        "rationale": "Tentative suggestion raised in conversation; requires explicit decision or confirmation.",
+        "relatedSegmentIds": [
+          "L001"
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "suggestion",
+          "text": "Maya suggested switching to Stripe.",
+          "owner": null,
+          "deadline": null,
+          "evidenceSegmentIds": [
+            "L001"
+          ]
+        }
+      },
+      {
+        "id": "I2",
+        "kind": "ai_suggestion",
+        "title": "Test the checkout flow.",
+        "rationale": "Tentative suggestion raised in conversation; requires explicit decision or confirmation.",
+        "relatedSegmentIds": [
+          "L005"
+        ],
+        "reviewStatus": "pending",
+        "provenance": "ai",
+        "wasEdited": false,
+        "reviewerNotes": null,
+        "reviewerSuppliedFields": [],
+        "originalAiExtraction": {
+          "category": "suggestion",
+          "text": "Test the checkout flow.",
+          "owner": null,
+          "deadline": null,
+          "evidenceSegmentIds": [
+            "L005"
+          ]
+        }
+      }
+    ]
+  },
+  "validationSummary": {
+    "totalRawFindings": 6,
+    "acceptedFindings": 6,
+    "skippedInvalidFindings": 0,
+    "clearedUnsupportedOwners": 0,
+    "clearedUnsupportedDeadlines": 0,
+    "deduplicatedFindings": 0,
+    "skippedReasons": []
+  },
+  "generationMeta": {
+    "model": "gemini-3.5-flash-lite (meettrace-extract-v1.0.0)",
+    "regeneratedCount": 0,
+    "lastRegeneratedAt": null
+  }
+}

@@ -1,0 +1,7 @@
+meeting_id,category,expected_description,expected_owner,expected_deadline,supporting_line_id
+# Instructions: Copy this template to eval/annotations/human-annotations.csv and fill in human-verified ground truth rows.
+# Allowed category values: decision, action, open_question, suggestion
+# Leave expected_owner or expected_deadline blank (empty) when not explicitly stated in the transcript.
+# For meeting-04 (pure greetings with zero findings), keep the meeting annotated with zero rows or add no findings.
+# Example row (remove leading # to activate and replace with your actual annotation):
+# meeting-01,action,Email the invoice,Neha,Friday,L001

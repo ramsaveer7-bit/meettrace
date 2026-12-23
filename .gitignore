@@ -1,0 +1,52 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Next.js build & runtime
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Testing & coverage
+/coverage
+
+# Environment & secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private meeting data, recordings & local exports
+/data/private/
+/uploads/
+/tmp/
+*.local.json
+*.private.json
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.webm
+
+# Private evaluation annotations, raw predictions & local reports
+eval/annotations/*
+!eval/annotations/annotations.template.csv
+eval/predictions/*
+!eval/predictions/README.md
+eval/results/*
+!eval/results/README.md
+
+# Logs & OS artifacts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Deployment
+/.vercel

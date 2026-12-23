@@ -1,0 +1,3 @@
+Avi: Maybe we should use a chatbot.
+Jo: Let's discuss that next month.
+Avi: Someone needs to archive the logs.
