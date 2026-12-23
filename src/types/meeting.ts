@@ -44,5 +44,8 @@ export interface HealthResponse {
     geminiApiKeyConfigured: boolean;
     geminiModelConfigured: boolean;
     accessProtectionActive?: boolean;
+    accessTokenConfigured?: boolean;
+    hostedDeployment?: boolean;
+    publicAiDemoAllowed?: boolean;
   };
 }

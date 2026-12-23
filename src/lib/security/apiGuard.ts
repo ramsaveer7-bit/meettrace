@@ -46,13 +46,19 @@ export function isHostedDeployment(): boolean {
   return process.env.VERCEL === "1" || process.env.RENDER === "true";
 }
 
+export function isAccessTokenConfigured(): boolean {
+  return (process.env.MEETTRACE_ACCESS_TOKEN?.trim() ?? "").length > 0;
+}
+
+export function isPublicAiDemoAllowed(): boolean {
+  return process.env.ALLOW_PUBLIC_AI_DEMO === "true";
+}
+
 export function isAccessProtectionActive(): boolean {
-  const token = process.env.MEETTRACE_ACCESS_TOKEN?.trim() ?? "";
-  if (token.length > 0) return true;
+  if (isAccessTokenConfigured()) return true;
 
   const isHosted = isHostedDeployment();
-  const allowPublic = process.env.ALLOW_PUBLIC_AI_DEMO === "true";
-  return isHosted && !allowPublic;
+  return isHosted && !isPublicAiDemoAllowed();
 }
 
 export function checkEndpointGuard(
@@ -62,7 +68,7 @@ export function checkEndpointGuard(
   if (options.scope === "ai") {
     const requiredToken = process.env.MEETTRACE_ACCESS_TOKEN?.trim() ?? "";
     const isHosted = isHostedDeployment();
-    const allowPublic = process.env.ALLOW_PUBLIC_AI_DEMO === "true";
+    const allowPublic = isPublicAiDemoAllowed();
 
     // Prevent unrestricted public paid API usage on hosted deployments when no token is configured
     if (!requiredToken && isHosted && !allowPublic) {
@@ -79,13 +85,25 @@ export function checkEndpointGuard(
 
     if (requiredToken.length > 0) {
       const provided = extractRequestToken(request);
-      if (!provided || !constantTimeMatch(provided, requiredToken)) {
+      if (!provided) {
         return NextResponse.json(
           {
             ok: false,
             code: "ACCESS_TOKEN_REQUIRED",
             error:
-              "Valid server access token required for AI processing endpoints.",
+              "Server access token required for hosted AI processing. Enter your MEETTRACE access token to unlock Audio Transcription and Meeting Analysis.",
+          },
+          { status: 403 },
+        );
+      }
+
+      if (!constantTimeMatch(provided, requiredToken)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: "INVALID_ACCESS_TOKEN",
+            error:
+              "Invalid server access token. Check that your entered token matches MEETTRACE_ACCESS_TOKEN on the server.",
           },
           { status: 403 },
         );

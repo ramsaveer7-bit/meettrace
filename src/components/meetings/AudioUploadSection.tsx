@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { buildAiRequestHeaders } from "@/lib/security/clientAccessToken";
 import { cn } from "@/lib/utils/cn";
 import {
   MAX_AUDIO_FILE_BYTES,
@@ -31,6 +32,7 @@ import {
 interface AudioUploadSectionProps {
   disabled?: boolean;
   onTranscriptGenerated: (transcript: string, sourceLabel: string) => void;
+  onAuthErrorCode?: (code: string | null) => void;
 }
 
 function formatDuration(seconds: number | null): string {
@@ -51,6 +53,7 @@ function formatFileSize(bytes: number): string {
 export function AudioUploadSection({
   disabled = false,
   onTranscriptGenerated,
+  onAuthErrorCode,
 }: AudioUploadSectionProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -184,6 +187,7 @@ export function AudioUploadSection({
 
       const res = await fetch(apiUrl("/api/transcribe"), {
         method: "POST",
+        headers: buildAiRequestHeaders(),
         body: formData,
         signal: controller.signal,
       });
@@ -198,12 +202,14 @@ export function AudioUploadSection({
       };
 
       if (!res.ok || !json.ok || !json.transcript) {
+        onAuthErrorCode?.(json.code ?? null);
         setErrorMsg(
           json.error ?? `Audio transcription failed (HTTP ${res.status}).`,
         );
         setProgressStage(null);
         return;
       }
+      onAuthErrorCode?.(null);
 
       setProgressStage("Populating editable transcript…");
       onTranscriptGenerated(

@@ -120,3 +120,4 @@
 | Stage 12 | `npm.cmd ci`, `typecheck`, `lint`, `68/68` Vitest, `next build`, `next start` | Passed | Verified on codebase prior to Stage 13 documentation freeze |
 | Stage 13 | Documentation & Feature Freeze | Passed | Created `PITCH.md`, `DEMO_SCRIPT.md`, `JUDGE_QUESTIONS.md`, `docs/screenshots/`; zero application code changes |
 | Deployment Prep | `typecheck`, `lint`, `72/72` Vitest (`16` files), `next build`, Render `$PORT` & CORS probe | Passed | Added `DEPLOYMENT.md`, `scripts/start-render.mjs`, `src/proxy.ts`, `src/lib/config/apiBase.ts`, and `RENDER=true` quota protection |
+| Access Token Auth | `typecheck`, `lint`, `73/73` Vitest (`16` files), `next build` | Passed | Added `AccessTokenGateNotice`, `clientAccessToken.ts`, `INVALID_ACCESS_TOKEN` distinction, and `/api/health` booleans |

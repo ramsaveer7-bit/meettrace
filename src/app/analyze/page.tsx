@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AudioUploadSection } from "@/components/meetings/AudioUploadSection";
+import { AccessTokenGateNotice } from "@/components/security/AccessTokenGateNotice";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -36,6 +37,7 @@ import {
   SAMPLE_MEETING_TRANSCRIPT,
 } from "@/data/sampleMeeting";
 import { processTranscriptInput } from "@/lib/parsers/transcript";
+import { buildAiRequestHeaders } from "@/lib/security/clientAccessToken";
 import { saveAnalyzedReport } from "@/lib/storage/sessionState";
 import { cn } from "@/lib/utils/cn";
 import type { AnalyzeSuccessResponse } from "@/lib/validation/analysis";
@@ -401,7 +403,7 @@ export default function NewMeetingPage() {
 
       const response = await fetch(apiUrl("/api/analyze"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildAiRequestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload),
       });
 
@@ -541,6 +543,7 @@ export default function NewMeetingPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Ingestion Form */}
         <div className="space-y-5 lg:col-span-7">
+          <AccessTokenGateNotice lastAuthErrorCode={analysisState.errorCode} />
           <Card>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
@@ -748,6 +751,23 @@ export default function NewMeetingPage() {
             {/* Optional Audio Recording Transcription (MP3 / WAV / M4A <= 3 MB) */}
             <AudioUploadSection
               disabled={isAnalyzing}
+              onAuthErrorCode={(code) => {
+                if (
+                  code === "ACCESS_TOKEN_REQUIRED" ||
+                  code === "INVALID_ACCESS_TOKEN" ||
+                  code === "PUBLIC_AI_RESTRICTED"
+                ) {
+                  setAnalysisState((prev) => ({
+                    ...prev,
+                    errorCode: code,
+                  }));
+                } else if (code === null) {
+                  setAnalysisState((prev) => ({
+                    ...prev,
+                    errorCode: null,
+                  }));
+                }
+              }}
               onTranscriptGenerated={(generatedText, sourceLabel) => {
                 setFileError(null);
                 setAnalysisState({

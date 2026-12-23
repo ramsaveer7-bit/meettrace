@@ -44,7 +44,36 @@ MeetTrace AI does **not** use a separate Express/Fastify/Python backend director
 
 ---
 
-## 3. Environment Variables Reference
+## 3. Security & `MEETTRACE_ACCESS_TOKEN` Setup (Important)
+
+### Where Must `MEETTRACE_ACCESS_TOKEN` Be Configured?
+- **Configure `MEETTRACE_ACCESS_TOKEN` on the backend/server environment ONLY** (inside **Vercel** server Environment Variables, or on the **Render** backend Web Service if using a split deployment).
+- **NEVER** create `NEXT_PUBLIC_MEETTRACE_ACCESS_TOKEN` and **never** embed or hardcode the token in frontend code or `.gitignore`-tracked files.
+- **Same token works for both `/api/transcribe` and `/api/analyze` (plus `/api/evaluate`)**:
+  - When `MEETTRACE_ACCESS_TOKEN` is configured on the server, MeetTrace displays a **Hosted AI Access Token** field on `/analyze`, `/evaluation`, and `/settings`.
+  - Paste the token once in your browser session to store it strictly in browser `sessionStorage` and attach it via the `x-meettrace-access-key` header on live AI requests.
+
+### Step-by-Step Setup on Vercel (Single-Host Deployment)
+1. Open **Vercel Dashboard → Your Project → Settings → Environment Variables**.
+2. Add:
+   - `GEMINI_API_KEY` = `<your Gemini API key>`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
+   - `MEETTRACE_ACCESS_TOKEN` = `<strong random passphrase you create>` (e.g. `openssl rand -hex 24`)
+3. Trigger **Deployments → Redeploy** so the serverless API routes receive the updated environment variables.
+4. Open your live site (`/analyze`), enter that same passphrase in **Hosted AI Access Token → Unlock AI Session**, then upload audio or click **Analyze Meeting**.
+
+### Step-by-Step Setup on Render + Vercel (Split Deployment)
+1. Set `GEMINI_API_KEY`, `GEMINI_MODEL`, `MEETTRACE_ACCESS_TOKEN`, and `ALLOWED_ORIGIN=https://<your-app>.vercel.app` on the **Render Web Service** (backend only).
+2. On the **Vercel** frontend, set ONLY `NEXT_PUBLIC_API_BASE_URL=https://<your-service>.onrender.com` — **do NOT put `MEETTRACE_ACCESS_TOKEN` or `GEMINI_API_KEY` on a frontend-only host**.
+3. Open your Vercel site, paste the access token into **Hosted AI Access Token** (stored in browser `sessionStorage`), and MeetTrace sends `x-meettrace-access-key` to Render (CORS-allowed via `src/proxy.ts`).
+
+### Demo Backup & Local Development
+- **Local Development (`npm run dev`):** When neither `VERCEL=1` nor `RENDER=true` is set and `MEETTRACE_ACCESS_TOKEN` is unset, `/api/transcribe` and `/api/analyze` work without requiring an access token.
+- **Demo Backup (Zero API Calls):** Even without entering a token on a hosted deployment, `/meetings` and `/workspace` let anyone reopen `public/demo/product-launch-analyzed-demo.json` offline.
+
+---
+
+## 4. Environment Variables Reference
 
 Copy `.env.example` to `.env.local` for local runs. Never commit `.env.local` or secret values to GitHub.
 
@@ -53,15 +82,15 @@ Copy `.env.example` to `.env.local` for local runs. Never commit `.env.local` or
 | `GEMINI_API_KEY` | Server only | Required for live AI | Google Gemini API credential (`@google/genai`). |
 | `GEMINI_MODEL` | Server only | Recommended | Extraction model ID (default fallback: `gemini-3.5-flash-lite`). |
 | `GEMINI_AUDIO_MODEL` | Server only | Optional | Override model for `/api/transcribe` (defaults to `GEMINI_MODEL` / `gemini-3.5-flash-lite`). |
-| `MEETTRACE_ACCESS_TOKEN` | Server only | Recommended on public hosts | Protects `/api/analyze`, `/api/transcribe`, and `/api/evaluate`. When `VERCEL=1` or `RENDER=true`, hosted AI routes fail closed (`403`) unless this token is set or `ALLOW_PUBLIC_AI_DEMO=true`. |
-| `ALLOW_PUBLIC_AI_DEMO` | Server only | Optional (`false`) | Set to `"true"` only if intentionally opening unauthenticated live Gemini calls to anyone visiting your public URL. |
+| `MEETTRACE_ACCESS_TOKEN` | **Server only** (never `NEXT_PUBLIC_`) | Required on hosted deployments (unless `ALLOW_PUBLIC_AI_DEMO=true`) | Protects `/api/analyze`, `/api/transcribe`, and `/api/evaluate`. Validated on the server using constant-time comparison against `x-meettrace-access-key` or `Authorization: Bearer`. |
+| `ALLOW_PUBLIC_AI_DEMO` | Server only | Optional (`false`) | Set to `"true"` only if intentionally opening unauthenticated live Gemini calls without a token. |
 | `AI_RATE_LIMIT_MAX` | Server only | Optional (`25`) | Sliding-window max requests per IP every 5 minutes on AI endpoints. |
 | `ALLOWED_ORIGIN` | Server only (Render) | Needed only for Render + Vercel split | Comma-separated frontend origins permitted for CORS on `/api/*` (e.g. `https://meettrace-ai.vercel.app`). |
 | `NEXT_PUBLIC_API_BASE_URL` | Client + Server (Vercel) | Needed only for Render + Vercel split | Public base URL of the Render service (e.g. `https://meettrace-api.onrender.com`). Leave unset when deploying everything on Vercel. |
 
 ---
 
-## 4. Exact Render Settings (Node.js Web Service)
+## 5. Exact Render Settings (Node.js Web Service)
 
 > Use this table if deploying the integrated Next.js backend/app as a **Web Service** on Render (`https://dashboard.render.com`).
 
@@ -76,7 +105,7 @@ Copy `.env.example` to `.env.local` for local runs. Never commit `.env.local` or
 
 ---
 
-## 5. Exact Vercel Settings
+## 6. Exact Vercel Settings
 
 > Use this table when importing the GitHub repository in **Vercel** (`https://vercel.com/new`).
 
@@ -91,7 +120,7 @@ Copy `.env.example` to `.env.local` for local runs. Never commit `.env.local` or
 
 ---
 
-## 6. Local Verification Before Deploying
+## 7. Local Verification Before Deploying
 
 Run these commands in Windows PowerShell to confirm everything builds and passes cleanly:
 

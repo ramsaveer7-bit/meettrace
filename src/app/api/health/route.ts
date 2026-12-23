@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getServerAiConfigStatus } from "@/lib/ai/config";
-import { isAccessProtectionActive } from "@/lib/security/apiGuard";
+import {
+  isAccessProtectionActive,
+  isAccessTokenConfigured,
+  isHostedDeployment,
+  isPublicAiDemoAllowed,
+} from "@/lib/security/apiGuard";
 import type { HealthResponse } from "@/types/meeting";
 
 export const runtime = "nodejs";
@@ -19,6 +24,9 @@ export async function GET(): Promise<NextResponse<HealthResponse>> {
       geminiApiKeyConfigured: aiStatus.geminiApiKeyConfigured,
       geminiModelConfigured: aiStatus.geminiModelConfigured,
       accessProtectionActive: isAccessProtectionActive(),
+      accessTokenConfigured: isAccessTokenConfigured(),
+      hostedDeployment: isHostedDeployment(),
+      publicAiDemoAllowed: isPublicAiDemoAllowed(),
     },
   };
 

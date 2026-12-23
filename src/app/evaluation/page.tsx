@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 import { EvaluationMetricsChart } from "@/components/charts/EvaluationMetricsChart";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { AccessTokenGateNotice } from "@/components/security/AccessTokenGateNotice";
 import { apiUrl } from "@/lib/config/apiBase";
+import { buildAiRequestHeaders } from "@/lib/security/clientAccessToken";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -345,7 +347,7 @@ export default function EvaluationPage() {
 
       const res = await fetch(apiUrl("/api/evaluate"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildAiRequestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           benchmarkIds: targetMeetings.map((m) => m.id),
           annotations: targetMeetings.map((m) => ({
@@ -435,6 +437,8 @@ export default function EvaluationPage() {
           </div>
         }
       />
+
+      <AccessTokenGateNotice compact />
 
       {errorMessage ? (
         <div

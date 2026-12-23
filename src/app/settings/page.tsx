@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShieldCheck, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { AccessTokenGateNotice } from "@/components/security/AccessTokenGateNotice";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -73,7 +74,7 @@ export default function SettingsPage() {
                   </Badge>
                 </dd>
               </div>
-              <div className="flex items-center justify-between pb-1">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                 <dt className="text-[var(--text-secondary)]">GEMINI_MODEL</dt>
                 <dd>
                   <Badge
@@ -87,8 +88,33 @@ export default function SettingsPage() {
                   </Badge>
                 </dd>
               </div>
+              <div className="flex items-center justify-between pb-1">
+                <dt className="text-[var(--text-secondary)]">
+                  MEETTRACE_ACCESS_TOKEN
+                </dt>
+                <dd>
+                  <Badge
+                    variant={
+                      data.checks.accessTokenConfigured
+                        ? "decision"
+                        : data.checks.accessProtectionActive
+                          ? "warning"
+                          : "neutral"
+                    }
+                  >
+                    {data.checks.accessTokenConfigured
+                      ? "Configured on Server"
+                      : data.checks.accessProtectionActive
+                        ? "Unset (Hosted Quota Locked)"
+                        : "Optional Locally"}
+                  </Badge>
+                </dd>
+              </div>
             </dl>
           )}
+          <div className="mt-4">
+            <AccessTokenGateNotice compact />
+          </div>
         </Card>
 
         <Card>
